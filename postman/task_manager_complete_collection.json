@@ -1,0 +1,509 @@
+{
+  "info": {
+    "name": "Task Manager - Complete API Collection",
+    "_postman_id": "task-manager-complete-api",
+    "description": "Complete test coverage for all Task Manager APIs with organized folders",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123!\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.userId) pm.environment.set('userId', json.userId);", "if(json && json.token) pm.environment.set('authToken', json.token);", "pm.test('Status 201', function(){ pm.response.to.have.status(201); });"]}}]
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123!\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "var token = json.token || json.accessToken || json.jwt;", "if(token) pm.environment.set('authToken', token);", "pm.test('Token received', function(){ pm.expect(token).to.exist; });"]}}]
+        }
+      ]
+    },
+    {
+      "name": "02 - Users",
+      "item": [
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/users/{{userId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });", "pm.test('User has properties', function(){ var json = pm.response.json(); pm.expect(json).to.have.property('id'); });"]}}]
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"test@example.com\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        }
+      ]
+    },
+    {
+      "name": "03 - Workspaces",
+      "item": [
+        {
+          "name": "Create Workspace",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/workspaces",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"My Workspace\",\n  \"description\": \"Test workspace\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.id) pm.environment.set('workspaceId', json.id);", "pm.test('Workspace created', function(){ pm.response.to.have.status(201); });"]}}]
+        },
+        {
+          "name": "Get All Workspaces",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/workspaces"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });", "pm.test('Returns array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"]}}]
+        },
+        {
+          "name": "Get Workspace by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Update Workspace",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Updated Workspace\",\n  \"description\": \"Updated description\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Register Member User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Member User\",\n  \"email\": \"member@example.com\",\n  \"password\": \"Password123!\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.userId) pm.environment.set('memberUserId', json.userId);", "pm.test('Member user registered', function(){ pm.response.to.have.status(201); });"]}}]
+        },
+        {
+          "name": "Add Member to Workspace",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members",
+            "body": {"mode": "raw", "raw": "{\n  \"userEmail\": \"member@example.com\",\n  \"role\": \"MEMBER\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Member added', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Get Workspace Members",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Remove Member from Workspace",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members/{{memberUserId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Member removed', function(){ pm.response.to.have.status(204); });"]}}]
+        },
+        {
+          "name": "Delete Workspace",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Workspace deleted', function(){ pm.response.to.have.status(204); });"]}}]
+        }
+      ]
+    },
+    {
+      "name": "04 - Boards",
+      "item": [
+        {
+          "name": "Create Board",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/boards",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Sprint 1\",\n  \"workspaceId\": \"{{workspaceId}}\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('workspaceId')) {", "  console.error('⚠️  workspaceId not set. Please run 03 - Workspaces folder first.');", "}"]}},
+            {"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.id) pm.environment.set('boardId', json.id);", "pm.test('Board created', function(){ pm.response.to.have.status(201); });"]}}
+          ]
+        },
+        {
+          "name": "Get All Boards",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/boards?workspaceId={{workspaceId}}"
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('workspaceId')) {", "  console.error('⚠️  workspaceId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        },
+        {
+          "name": "Get Board by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/boards/{{boardId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Update Board",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/boards/{{boardId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"Updated Board Name\"\n}"}
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        }
+      ]
+    },
+    {
+      "name": "05 - Task Lists",
+      "item": [
+        {
+          "name": "Create Task List",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/tasklists",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"To Do\",\n  \"boardId\": \"{{boardId}}\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('boardId')) {", "  console.error('⚠️  boardId not set. Please run 04 - Boards folder first.');", "}"]}},
+            {"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.id) pm.environment.set('taskListId', json.id);", "pm.test('TaskList created', function(){ pm.response.to.have.status(201); });"]}}
+          ]
+        },
+        {
+          "name": "Get All Task Lists",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/tasklists?boardId={{boardId}}"
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('boardId')) {", "  console.error('⚠️  boardId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        },
+        {
+          "name": "Get Task List by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/tasklists/{{taskListId}}"
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskListId')) {", "  console.error('⚠️  taskListId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        },
+        {
+          "name": "Update Task List",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/tasklists/{{taskListId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"name\": \"In Progress\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskListId')) {", "  console.error('⚠️  taskListId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/tasks",
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Implement Feature X\",\n  \"description\": \"Add new feature\",\n  \"taskListId\": \"{{taskListId}}\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-02-15T10:00:00\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskListId')) {", "  console.error('⚠️  taskListId not set. Please run 05 - Task Lists folder first.');", "}"]}},
+            {"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json && json.id) pm.environment.set('taskId', json.id);", "pm.test('Task created', function(){ pm.response.to.have.status(201); });"]}}
+          ]
+        },
+        {
+          "name": "Get All Tasks",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/tasks"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });", "var json = pm.response.json();", "pm.test('Returns paginated response', function(){", "  pm.expect(json).to.have.property('content');", "  pm.expect(json.content).to.be.an('array');", "});"]}}]
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/tasks/{{taskId}}"
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskId')) {", "  console.error('⚠️  taskId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Updated Task Title\",\n  \"description\": \"Updated description\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"MEDIUM\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskId')) {", "  console.error('⚠️  taskId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        },
+        {
+          "name": "Assign Task to User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/tasks/{{taskId}}/assign",
+            "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\"\n}"}
+          },
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["if(!pm.environment.get('taskId')) {", "  console.error('⚠️  taskId not set. Skipping request.');", "  pm.execution.skipRequest();", "}"]}},
+            {"listen": "test", "script": {"exec": ["pm.test('Task assigned', function(){ pm.response.to.have.status(200); });"]}}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Notifications",
+      "item": [
+        {
+          "name": "Get All Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/notifications"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Get Unread Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/notifications/unread"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Notification marked read', function(){ pm.response.to.have.status(200); });"]}}]
+        }
+      ]
+    },
+    {
+      "name": "08 - Analytics",
+      "item": [
+        {
+          "name": "Get User Completion Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/analytics/user-completion?userId={{userId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Get Overdue Tasks",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{authToken}}"}],
+            "url": "{{baseUrl}}/analytics/overdue-tasks?workspaceId={{workspaceId}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Status 200', function(){ pm.response.to.have.status(200); });"]}}]
+        }
+      ]
+    },
+
+    {
+      "name": "10 - Email Testing (MailHog)",
+      "item": [
+        {
+          "name": "Clear All Emails in MailHog",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{mailhogUrl}}/api/v1/messages"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Emails cleared', function(){ pm.response.to.have.status(200); });"]}}]
+        },
+        {
+          "name": "Register Email Test User 1",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/register", "body": {"mode": "raw", "raw": "{\n  \"name\": \"Email User 1\",\n  \"email\": \"emailtest1@example.com\",\n  \"password\": \"Password123!\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.userId) pm.environment.set('emailUser1Id', json.userId);"]}}]
+        },
+        {
+          "name": "Register Email Test User 2",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/register", "body": {"mode": "raw", "raw": "{\n  \"name\": \"Email User 2\",\n  \"email\": \"emailtest2@example.com\",\n  \"password\": \"Password123!\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.userId) pm.environment.set('emailUser2Id', json.userId);"]}}]
+        },
+        {
+          "name": "Login Email User 1",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/login", "body": {"mode": "raw", "raw": "{\n  \"email\": \"emailtest1@example.com\",\n  \"password\": \"Password123!\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.token) pm.environment.set('emailUser1Token', json.token);"]}}]
+        },
+        {
+          "name": "Login Email User 2",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/login", "body": {"mode": "raw", "raw": "{\n  \"email\": \"emailtest2@example.com\",\n  \"password\": \"Password123!\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.token) pm.environment.set('emailUser2Token', json.token);"]}}]
+        },
+        {
+          "name": "User1 Creates Workspace",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/workspaces", "body": {"mode": "raw", "raw": "{\n  \"name\": \"Email Test Workspace\",\n  \"description\": \"Testing email notifications\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.id) pm.environment.set('emailWsId', json.id);"]}}]
+        },
+        {
+          "name": "User1 Adds User2 to Workspace",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/workspaces/{{emailWsId}}/members", "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{emailUser2Id}}\",\n  \"role\": \"MEMBER\"\n}"}}
+        },
+        {
+          "name": "User1 Creates Board",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/boards", "body": {"mode": "raw", "raw": "{\n  \"name\": \"Email Test Board\",\n  \"workspaceId\": \"{{emailWsId}}\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.id) pm.environment.set('emailBoardId', json.id);"]}}]
+        },
+        {
+          "name": "User1 Creates TaskList",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/tasklists", "body": {"mode": "raw", "raw": "{\n  \"name\": \"Email Test List\",\n  \"boardId\": \"{{emailBoardId}}\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.id) pm.environment.set('emailTaskListId', json.id);"]}}]
+        },
+        {
+          "name": "User2 Creates Task 1",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser2Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/tasks", "body": {"mode": "raw", "raw": "{\n  \"title\": \"Email Test Task 1\",\n  \"description\": \"First task for email testing\",\n  \"taskListId\": \"{{emailTaskListId}}\",\n  \"priority\": \"HIGH\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.id) pm.environment.set('emailTask1Id', json.id);"]}}]
+        },
+        {
+          "name": "User2 Creates Task 2",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser2Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/tasks", "body": {"mode": "raw", "raw": "{\n  \"title\": \"Email Test Task 2\",\n  \"description\": \"Second task for email testing\",\n  \"taskListId\": \"{{emailTaskListId}}\",\n  \"priority\": \"MEDIUM\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json(); if(json && json.id) pm.environment.set('emailTask2Id', json.id);"]}}]
+        },
+        {
+          "name": "User1 Assigns Task1 to User2 (📧 Email)",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/tasks/{{emailTask1Id}}/assign", "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{emailUser2Id}}\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Task assigned', function(){ pm.response.to.have.status(200); });", "console.log('✉️  Email should be sent to emailtest2@example.com');"]}}]
+        },
+        {
+          "name": "User1 Assigns Task2 to User2 (📧 Email)",
+          "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{emailUser1Token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/tasks/{{emailTask2Id}}/assign", "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{emailUser2Id}}\"\n}"}},
+          "event": [{"listen": "test", "script": {"exec": ["pm.test('Task assigned', function(){ pm.response.to.have.status(200); });", "console.log('✉️  Second email should be sent');"]}}]
+        },
+        {
+          "name": "Wait for Email Processing",
+          "request": {"method": "GET", "header": [], "url": "{{mailhogUrl}}/api/v2/messages"},
+          "event": [
+            {"listen": "prerequest", "script": {"exec": ["console.log('⏳ Waiting 2 seconds for email processing...');", "setTimeout(function(){}, 2000);"]}},
+            {"listen": "test", "script": {"exec": ["console.log('✅ Email processing wait complete');"]}}
+          ]
+        },
+        {
+          "name": "Get All Emails from MailHog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailhogUrl}}/api/v2/messages?limit=50"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "pm.test('MailHog responded', function(){ pm.response.to.have.status(200); });", "pm.test('Emails received', function(){ pm.expect(json.total).to.be.at.least(2); });", "console.log('📧 Total emails in MailHog: ' + json.total);", "if(json.items && json.items.length > 0){", "  json.items.forEach(function(email, idx){", "    console.log('Email ' + (idx+1) + ':');", "    console.log('  To: ' + (email.To ? email.To[0].Mailbox + '@' + email.To[0].Domain : 'N/A'));", "    console.log('  Subject: ' + (email.Content && email.Content.Headers ? email.Content.Headers.Subject[0] : 'N/A'));", "    console.log('  From: ' + (email.From ? email.From.Mailbox + '@' + email.From.Domain : 'N/A'));", "  });", "}"]}}]
+        },
+        {
+          "name": "Search Emails for User2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailhogUrl}}/api/v2/search?kind=to&query=emailtest2@example.com"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "pm.test('Found emails to User2', function(){ pm.expect(json.total).to.be.at.least(2); });", "console.log('📬 Emails sent to emailtest2@example.com: ' + json.total);", "pm.test('Both assignment emails received', function(){ pm.expect(json.total).to.equal(2); });"]}}]
+        },
+        {
+          "name": "Get Latest Email Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailhogUrl}}/api/v2/messages?limit=1"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["var json = pm.response.json();", "if(json.items && json.items.length > 0){", "  var email = json.items[0];", "  console.log('📩 Latest Email Details:');", "  console.log('  Subject: ' + (email.Content.Headers.Subject ? email.Content.Headers.Subject[0] : 'N/A'));", "  console.log('  To: ' + (email.To[0].Mailbox + '@' + email.To[0].Domain));", "  console.log('  From: ' + (email.From.Mailbox + '@' + email.From.Domain));", "  console.log('  Date: ' + email.Created);", "  ", "  // Check if it's a task assignment email", "  var subject = email.Content.Headers.Subject ? email.Content.Headers.Subject[0] : '';", "  pm.test('Email is task assignment', function(){", "    pm.expect(subject.toLowerCase()).to.include('task');", "  });", "}"]}}]
+        },
+        {
+          "name": "View MailHog Web UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailhogUrl}}"
+          },
+          "event": [{"listen": "test", "script": {"exec": ["console.log('🌐 Open MailHog UI in browser: ' + pm.environment.get('mailhogUrl'));", "console.log('   View all emails visually at http://localhost:8025');"]}}]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080/api"},
+    {"key": "mailhogUrl", "value": "http://localhost:8025"},
+    {"key": "authToken", "value": ""},
+    {"key": "userId", "value": ""},
+    {"key": "workspaceId", "value": ""},
+    {"key": "boardId", "value": ""},
+    {"key": "taskListId", "value": ""},
+    {"key": "taskId", "value": ""},
+
+    {"key": "notificationId", "value": ""},
+    {"key": "memberUserId", "value": ""},
+
+    {"key": "emailUser1Id", "value": ""},
+    {"key": "emailUser2Id", "value": ""},
+    {"key": "emailUser1Token", "value": ""},
+    {"key": "emailUser2Token", "value": ""}
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "task-manager-env",
+  "name": "Task Manager - Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "mailhogUrl",
+      "value": "http://localhost:8025",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "workspaceId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "boardId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "taskListId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "memberUserId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+
+    {
+      "key": "emailUser1Id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailUser2Id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailUser1Token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailUser2Token",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailWsId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailBoardId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailTaskListId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailTask1Id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "emailTask2Id",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2026-01-31T15:57:00.000Z",
+  "_postman_exported_using": "Postman/11.0.0"
+}

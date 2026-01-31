@@ -1,0 +1,40 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Logs
+*.log
+logs/
+
+# OS specific
+.DS_Store
+
+# IDEs
+.idea
+.vscode
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings
+.factorypath
+.springBeans
+.sts4-cache
+.apt_generated
+
+# Build
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+# Application specific
+uploads/
+
+# Optional: Postman environment if it contained secrets (currently empty, so ignored is safer if you populate it later)
+# postman/task_manager_environment.json
